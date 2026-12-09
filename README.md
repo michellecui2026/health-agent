@@ -34,11 +34,14 @@
 4. 每份建议须经营养师人工审核，落款审核人，并固定标注“健康教育建议，不替代诊疗”。
 5. 保健品只卖有蓝帽子的，不说治病、降压、降糖；农产品先上，保健品后上。
 
-## 代码（v0.1.0，B 场景先行）
+## 代码（v0.2.0，B 场景先行 + 大模型与报告拍照识别）
 
 ```bash
 python3 -m unittest discover -s tests -v
 PYTHONPATH=src python3 -m health_agent examples/b01.json --reviewer "注册营养师"
+# 报告拍照识别：先装 Tesseract（本地，不上传），或用 --llm 接大模型
+PYTHONPATH=src python3 -m health_agent read-report photo.jpg
+PYTHONPATH=src python3 -m health_agent read-report photo.jpg --llm
 ```
 
 - `src/health_agent/questionnaire.py` — B 场景 12 题问卷与校验
@@ -46,7 +49,11 @@ PYTHONPATH=src python3 -m health_agent examples/b01.json --reviewer "注册营�
 - `src/health_agent/stratify.py` — 绿 / 黄 / 红分层（红色先说就医）
 - `src/health_agent/advice.py` — 建议模板（最多 3 个重点，给份量不给口号）
 - `src/health_agent/review.py` — 审核关：黄、红色必须经营养师审核后才发送
+- `src/health_agent/llm.py` — 大模型客户端（OpenAI 兼容，Key 只放环境变量）
+- `src/health_agent/ocr.py` — 报告拍照识别（本地 Tesseract 优先，大模型视觉备用）
+- `src/health_agent/report.py` — 抄录文本解析成指标（缺参考范围不猜数）
 - `examples/b01.json` — 虚构示例，不对应真实老人
+- `docs/llm-ocr.md` — 接大模型与拍照识别的安装、隐私、费用说明
 
 ## 状态
 
