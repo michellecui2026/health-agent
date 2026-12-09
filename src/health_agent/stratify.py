@@ -33,6 +33,24 @@ def stratify(answers: dict, indicator_results: list[dict]) -> dict:
             level = "red"
             reasons.append(f"出现不适主诉（{s}）：请尽快就医，不要等复查。")
 
+    # 严重值红线（v0.3.1）：血红蛋白 <80 g/L 或血小板 <50×10^9/L，
+    # 不管其他指标如何，一律判红，尽快就医 / 住院处理。
+    for r in indicator_results:
+        if r.get("key") == "hemoglobin" and r.get("value") is not None:
+            try:
+                if float(r["value"]) < 80:
+                    level = "red"
+                    reasons.append("血红蛋白低于 80 g/L：重度偏低，请尽快就医 / 住院处理。")
+            except (TypeError, ValueError):
+                pass
+        if r.get("key") == "plt" and r.get("value") is not None:
+            try:
+                if float(r["value"]) < 50:
+                    level = "red"
+                    reasons.append("血小板低于 50×10^9/L：请尽快就医 / 住院处理，注意出血。")
+            except (TypeError, ValueError):
+                pass
+
     # 凝血红线（v0.3.0）：D-二聚体或纤维蛋白降解产物超出参考范围，
     # 不管其他指标如何，一律判红，尽快就医复核。
     for r in indicator_results:

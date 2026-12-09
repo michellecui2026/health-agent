@@ -41,6 +41,7 @@ PATTERNS = [
     # 血常规（v0.3.0 新增；MCV/MCH/MCHC 已在上面先匹配，避免被“血红蛋白”抢走）
     ("wbc", ["白细胞计数"]),
     ("rbc", ["红细胞计数"]),
+    ("hct", ["红细胞压积"]),
     ("plt", ["血小板计数"]),
     ("rdw", ["红细胞体积分布宽度"]),
 ]
@@ -51,7 +52,7 @@ NUMBER = r"(-?\d+(?:\.\d+)?)"
 def parse_indicators(text):
     results = []
     for line in text.splitlines():
-        line = line.strip()
+        line = line.strip().replace("--", "-")
         if not line:
             continue
         for key, names in PATTERNS:

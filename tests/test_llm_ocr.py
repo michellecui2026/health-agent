@@ -79,5 +79,15 @@ class TestCoagulation(unittest.TestCase):
         self.assertTrue(any("血红蛋白偏低" in x for x in r["reasons"]))
 
 
+class TestSevereValues(unittest.TestCase):
+    def test_low_hemoglobin_or_platelet_is_red(self):
+        from health_agent.indicators import check_indicator
+        from health_agent.stratify import stratify
+        results = [check_indicator(e) for e in parse_indicators(
+            "血红蛋白 72.00 g/L 参考值 130-175\n"
+            "血小板计数 27.00 10^9/L 参考值 125-350\n")]
+        self.assertEqual(stratify({"q3": "没有"}, results)["level"], "red")
+
+
 if __name__ == "__main__":
     unittest.main()
