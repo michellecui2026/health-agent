@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "health-agent"
+version = "0.1.0"
+description = "Health screening and report reading for elderly and children, with nutrition advice reviewed by a registered dietitian. Health education only, not diagnosis."
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+health-agent = "health_agent.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

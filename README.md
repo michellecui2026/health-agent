@@ -34,6 +34,20 @@
 4. 每份建议须经营养师人工审核，落款审核人，并固定标注“健康教育建议，不替代诊疗”。
 5. 保健品只卖有蓝帽子的，不说治病、降压、降糖；农产品先上，保健品后上。
 
+## 代码（v0.1.0，B 场景先行）
+
+```bash
+python3 -m unittest discover -s tests -v
+PYTHONPATH=src python3 -m health_agent examples/b01.json --reviewer "注册营养师"
+```
+
+- `src/health_agent/questionnaire.py` — B 场景 12 题问卷与校验
+- `src/health_agent/indicators.py` — 18 项核心指标核对（参考范围必须从原报告抄，缺了就留空不猜）
+- `src/health_agent/stratify.py` — 绿 / 黄 / 红分层（红色先说就医）
+- `src/health_agent/advice.py` — 建议模板（最多 3 个重点，给份量不给口号）
+- `src/health_agent/review.py` — 审核关：黄、红色必须经营养师审核后才发送
+- `examples/b01.json` — 虚构示例，不对应真实老人
+
 ## 状态
 
 - 2026-12-09：一页概念 + MVP、双场景细化方案、B 小样本验证表已完成（PDF / 表格版在 Milo 的文件里，本仓库先放文字版）。
