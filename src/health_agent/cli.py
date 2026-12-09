@@ -54,7 +54,7 @@ def cmd_screen(args):
         print(f"分层：{LEVEL_TEXT[level]}")
         print(f"未通过审核关：{gate['reason']}")
         return 3
-    priorities = pick_priorities(answers, level)
+    priorities = pick_priorities(answers, level, indicators=results)
     report = render_report(data.get("name", "老人"), LEVEL_TEXT[level],
                            result["reasons"], priorities,
                            reviewer=args.reviewer or "注册营养师")

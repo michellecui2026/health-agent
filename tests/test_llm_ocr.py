@@ -49,5 +49,35 @@ class TestOCR(unittest.TestCase):
         self.assertEqual(text, "")
 
 
+class TestCoagulation(unittest.TestCase):
+    def test_d_dimer_upper_only_range(self):
+        out = {r["key"]: r for r in parse_indicators(
+            "D-二聚体 5000.0 μg/L 参考范围 ≤550.0\n"
+            "纤维蛋白降解产物 20000.0 μg/L 参考范围 ≤5000.0\n"
+            "低密度脂蛋白胆固醇 3.01 mmol/L 参考值 <3.37\n")}
+        self.assertEqual(out["d_dimer"]["ref_high"], 550.0)
+        self.assertEqual(out["d_dimer"]["ref_low"], 0.0)
+        self.assertEqual(out["fdp"]["value"], 20000.0)
+        self.assertEqual(out["ldl"]["ref_high"], 3.37)
+
+    def test_d_dimer_out_of_range_is_red(self):
+        from health_agent.indicators import check_indicator
+        from health_agent.stratify import stratify
+        results = [check_indicator(e) for e in parse_indicators(
+            "D-二聚体 5000.0 μg/L 参考范围 ≤550.0\n")]
+        self.assertEqual(results[0]["status"], "out_of_range")
+        self.assertEqual(stratify({"q3": "没有"}, results)["level"], "red")
+
+    def test_anemia_pattern_is_yellow_with_reason(self):
+        from health_agent.indicators import check_indicator
+        from health_agent.stratify import stratify
+        results = [check_indicator(e) for e in parse_indicators(
+            "血红蛋白 110.00 g/L 参考值 115-150\n"
+            "平均红细胞体积 78.00 fL 参考值 82-100\n")]
+        r = stratify({"q3": "没有"}, results)
+        self.assertEqual(r["level"], "yellow")
+        self.assertTrue(any("血红蛋白偏低" in x for x in r["reasons"]))
+
+
 if __name__ == "__main__":
     unittest.main()

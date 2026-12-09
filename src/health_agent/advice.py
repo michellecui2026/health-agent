@@ -9,11 +9,16 @@ ADVICE_LIBRARY = {
     "sugar_drink": "含糖饮料从每天 1 瓶改到每周不超过 1 次，口渴喝水。",
     "protein": "每餐都有一份蛋白：鸡蛋、豆腐、鱼或瘦肉，牙不好就选嫩豆腐、蒸蛋、鱼肉。",
     "vegetable": "蔬菜占盘子约一半，深色蔬菜每天都有一份。",
+    "iron": "补铁先查原因：瘦肉、动物血、豆制品轮换吃，配点维生素 C，浓茶、咖啡不要跟正餐一起喝。",
 }
 
 
-def pick_priorities(answers, level):
+def pick_priorities(answers, level, indicators=None):
     picks = []
+    if indicators:
+        keys = {r.get("key") for r in indicators if r.get("status") == "out_of_range"}
+        if "hemoglobin" in keys:
+            picks.append("iron")
     if answers.get("q5") in ("偏咸", "常吃咸菜、酱油"):
         picks.append("salt")
     if answers.get("q6") == "白米白面为主":

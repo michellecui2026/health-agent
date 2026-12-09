@@ -33,6 +33,16 @@ def stratify(answers: dict, indicator_results: list[dict]) -> dict:
             level = "red"
             reasons.append(f"出现不适主诉（{s}）：请尽快就医，不要等复查。")
 
+    # 凝血红线（v0.3.0）：D-二聚体或纤维蛋白降解产物超出参考范围，
+    # 不管其他指标如何，一律判红，尽快就医复核。
+    for r in indicator_results:
+        if r.get("key") in ("d_dimer", "fdp") and r.get("status") == "out_of_range":
+            level = "red"
+            reasons.append(
+                f"{r.get('key')} 超出报告参考范围：请尽快就医，不要等复查，"
+                "也不要自己停改正在吃的药。"
+            )
+
     out = [r for r in indicator_results if r.get("status") == "out_of_range"]
     if out and level != "red":
         level = "yellow"
@@ -42,6 +52,12 @@ def stratify(answers: dict, indicator_results: list[dict]) -> dict:
     if answers.get("q9") == "下降超过3公斤" and level == "green":
         level = "yellow"
         reasons.append("近半年体重下降超过 3 公斤，优先关注营养摄入与就医评估。")
+    hgb_low = any(r.get("key") == "hemoglobin" and r.get("status") == "out_of_range"
+                  for r in indicator_results)
+    mcv_low = any(r.get("key") == "mcv" and r.get("status") == "out_of_range"
+                  for r in indicator_results)
+    if hgb_low and mcv_low:
+        reasons.append("血红蛋白偏低且红细胞偏小：请医生查一下缺铁等原因，再谈补铁怎么吃。")
     if answers.get("q12") in ("食欲下降", "睡眠食欲都差") and level == "green":
         level = "yellow"
         reasons.append("食欲或睡眠变差，先看能不能吃得下、睡得好，再谈调整。")

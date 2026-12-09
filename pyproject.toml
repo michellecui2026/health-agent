@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "health-agent"
-version = "0.2.0"
+version = "0.3.0"
 description = "Health screening and report reading for elderly and children, with nutrition advice reviewed by a registered dietitian. Health education only, not diagnosis."
 requires-python = ">=3.10"
 dependencies = []
